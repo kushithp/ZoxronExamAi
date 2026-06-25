@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  examiq:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - DATABASE_URL=${DATABASE_URL}
+    volumes:
+      - examiq_data:/app/data
+
+volumes:
+  examiq_data:

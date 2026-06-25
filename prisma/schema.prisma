@@ -1,0 +1,104 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String           @id @default(uuid())
+  name         String
+  email        String           @unique
+  passwordHash String
+  subjects     Subject[]
+  folders      Folder[]
+  papers       QuestionPaper[]
+  questions    Question[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model Subject {
+  id        String            @id @default(uuid())
+  name      String
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folders   Folder[]
+  papers    QuestionPaper[]
+  clusters  QuestionCluster[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([userId])
+}
+
+model Folder {
+  id        String          @id @default(uuid())
+  name      String
+  subjectId String
+  subject   Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  papers    QuestionPaper[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([subjectId])
+  @@index([userId])
+}
+
+model QuestionPaper {
+  id         String     @id @default(uuid())
+  name       String
+  subjectId  String
+  subject    Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  folderId   String
+  folder     Folder     @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  semester   String
+  university String
+  year       Int
+  examType   String
+  fileUrl    String
+  rawText    String     @db.Text
+  questions  Question[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([folderId])
+  @@index([subjectId])
+}
+
+model Question {
+  id             String           @id @default(uuid())
+  questionNumber String
+  questionText   String           @db.Text
+  marks          Int
+  module         Int
+  paperId        String
+  paper          QuestionPaper    @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clusterId      String?
+  cluster        QuestionCluster? @relation(fields: [clusterId], references: [id], onDelete: SetNull)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([paperId])
+  @@index([clusterId])
+}
+
+model QuestionCluster {
+  id        String     @id @default(uuid())
+  name      String
+  subjectId String
+  subject   Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  questions Question[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([subjectId])
+}

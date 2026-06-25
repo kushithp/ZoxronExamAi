@@ -1,0 +1,6 @@
+{
+  "name": "ExamIQ",
+  "description": "AI-Powered Previous Year Question Paper Analyzer (MVP v1) to extract, group, and analyze exam questions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
